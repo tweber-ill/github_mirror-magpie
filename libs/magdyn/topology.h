@@ -62,6 +62,7 @@
 #include "libs/topology/direct.h"
 #include "libs/topology/grid.h"
 #include "libs/topology/diff.h"
+#include "libs/topology/hall.h"
 
 
 // --------------------------------------------------------------------
@@ -279,11 +280,16 @@ t_vec MAGDYN_INST::CalcChernNumbers(
 MAGDYN_TEMPL
 std::vector<t_real> MAGDYN_INST::CalcThermalHallConductivity(
 	const t_vec3_real& Q_start, const t_vec3_real& Q_dir1, const t_vec3_real& Q_dir2,
-	t_size Q_grid_x, t_size Q_grid_y, const std::vector<t_real>& Ts, t_size num_threads) const
+	t_size Q_grid_x, t_size Q_grid_y, const std::vector<t_real>& Ts,
+	t_size num_threads, int calc_method) const
 {
 	constexpr const bool centre_Q = true;
 	constexpr const bool commutator = true;
 	constexpr const bool use_site_phases = true;
+
+	// select default method
+	if(calc_method < 0)
+		calc_method = 2;
 
 	//SetUniteDegenerateEnergies(false);
 	if(m_unite_degenerate_energies)
@@ -313,10 +319,16 @@ std::vector<t_real> MAGDYN_INST::CalcThermalHallConductivity(
 	auto evec_func = get_evecmat_func<t_mat, t_vec, t_vec3_real>(
 		this, static_cast<const std::vector<t_size>*>(nullptr), use_site_phases);
 
-	return thermal_hall_cond_grid<
+	const std::function<t_mat(const t_vec3_real& Q, const t_vec3_real& dQ)> dH_func
+		= [this/*, ord_sign*/](const t_vec3_real& Q, const t_vec3_real& dQ) -> t_mat
+	{
+		return CalcHamiltonianDiff(Q /*+ t_real(ord_sign)*GetOrderingWavevector()*/, dQ, use_site_phases, &Q);
+	};
+
+	return thermal_hall_cond<
 		t_vec, t_vec3_real, t_mat, t_mat33_real, SofQE, t_cplx, t_real, t_size>(
-			evec_func, Q_start, Q_dir1, Q_dir2, Q_grid_x, Q_grid_y,
-			centre_Q, commutator, Ts, m_eps, num_threads);
+			evec_func, &dH_func, Q_start, Q_dir1, Q_dir2, Q_grid_x, Q_grid_y,
+			centre_Q, commutator, Ts, m_eps, num_threads, calc_method);
 }
 
 
@@ -327,12 +339,16 @@ std::vector<t_real> MAGDYN_INST::CalcThermalHallConductivity(
 MAGDYN_TEMPL
 std::vector<MAGDYN_TYPE::t_vec3_real> MAGDYN_INST::CalcThermalHallConductivity3d(const t_vec3_real& Q_start,
 	const t_vec3_real& Q_dir1, const t_vec3_real& Q_dir2, const t_vec3_real& Q_dir3,
-	t_size Q_grid_x, t_size Q_grid_y, t_size Q_grid_z,
-	const std::vector<t_real>& Ts, t_size num_threads) const
+	t_size Q_grid_x, t_size Q_grid_y, t_size Q_grid_z, const std::vector<t_real>& Ts,
+	t_size num_threads, int calc_method) const
 {
 	constexpr const bool centre_Q = true;
 	constexpr const bool commutator = true;
 	constexpr const bool use_site_phases = true;
+
+	// select default method
+	if(calc_method < 0)
+		calc_method = 2;
 
 	//SetUniteDegenerateEnergies(false);
 	if(m_unite_degenerate_energies)
@@ -362,10 +378,16 @@ std::vector<MAGDYN_TYPE::t_vec3_real> MAGDYN_INST::CalcThermalHallConductivity3d
 	auto evec_func = get_evecmat_func<t_mat, t_vec, t_vec3_real>(
 		this, static_cast<const std::vector<t_size>*>(nullptr), use_site_phases);
 
-	return thermal_hall_cond_grid_3d<
+	const std::function<t_mat(const t_vec3_real& Q, const t_vec3_real& dQ)> dH_func
+		= [this/*, ord_sign*/](const t_vec3_real& Q, const t_vec3_real& dQ) -> t_mat
+	{
+		return CalcHamiltonianDiff(Q /*+ t_real(ord_sign)*GetOrderingWavevector()*/, dQ, use_site_phases, &Q);
+	};
+
+	return thermal_hall_cond_3d<
 		t_vec, t_vec3_real, t_mat, t_mat33_real, SofQE, t_cplx, t_real, t_size>(
-			evec_func, Q_start, Q_dir1, Q_dir2, Q_dir3, Q_grid_x, Q_grid_y, Q_grid_z,
-			centre_Q, commutator, Ts, m_eps, &m_xtalB, num_threads);
+			evec_func, &dH_func, Q_start, Q_dir1, Q_dir2, Q_dir3, Q_grid_x, Q_grid_y, Q_grid_z,
+			centre_Q, commutator, Ts, m_eps, &m_xtalB, num_threads, calc_method);
 }
 // --------------------------------------------------------------------
 

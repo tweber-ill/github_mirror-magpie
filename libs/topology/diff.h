@@ -1,7 +1,7 @@
 /**
  * magnetic dynamics -- differential topological calculations
  * @author Tobias Weber <tweber@ill.fr>
- * @date November 2024
+ * @date December 2026
  * @license GPLv3, see 'LICENSE' file
  *
  * References:

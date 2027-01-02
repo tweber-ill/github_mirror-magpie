@@ -552,12 +552,13 @@ public:
 	std::vector<t_real> CalcThermalHallConductivity(
 		const t_vec3_real& Q_start, const t_vec3_real& Q_dir1, const t_vec3_real& Q_dir2,
 		t_size Q_grid_x = 64, t_size Q_grid_y = 64, const std::vector<t_real>& Ts = { 10. },
-		t_size num_threads = 0 /* automatic */) const;
+		t_size num_threads = 0 /* automatic */, int calc_method = -1) const;
 
 	std::vector<t_vec3_real> CalcThermalHallConductivity3d(const t_vec3_real& Q_start,
 		const t_vec3_real& Q_dir1, const t_vec3_real& Q_dir2, const t_vec3_real& Q_dir3,
 		t_size Q_grid_x = 32, t_size Q_grid_y = 32, t_size Q_grid_z = 32,
-		const std::vector<t_real>& Ts = { 10. }, t_size num_threads = 0 /* automatic */) const;
+		const std::vector<t_real>& Ts = { 10. }, t_size num_threads = 0 /* automatic */,
+		int calc_method = -1) const;
 	// --------------------------------------------------------------------
 
 

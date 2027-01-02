@@ -423,7 +423,7 @@ void TopologyDlg::CalculateThermalHallConductivity()
 	// TODO: allow stopping of threads and show actual progress
 	m_data_T_th = tl2::linspace<t_real>(T_start, T_end, T_count);
 	m_data_kappa_th = dyn.CalcThermalHallConductivity(
-		Q_origin, Q_dir_1, Q_dir_2, Q_count_1, Q_count_2, m_data_T_th, g_num_threads);
+		Q_origin, Q_dir_1, Q_dir_2, Q_count_1, Q_count_2, m_data_T_th, g_num_threads, g_topo_calc_method);
 
 	stopwatch.stop();
 	m_progress_th->setValue(T_count);
